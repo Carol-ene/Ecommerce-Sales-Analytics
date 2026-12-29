@@ -1,0 +1,97 @@
+table Inventory
+	lineageTag: d0b82ba7-e8de-4e61-b0b5-37d66d6fcffb
+
+	/// Units in stock
+	measure 'Stock Units' = SUM(Inventory[Stock])
+		formatString: #,0
+		lineageTag: ce0505de-ae0d-4348-9e75-7b6afa89804e
+
+	/// Rows in the stock report
+	measure 'Inventory Records' = COUNTROWS(Inventory)
+		formatString: #,0
+		lineageTag: 1c00631c-a3ec-414c-ac9c-16fabe8fcad3
+
+	/// Records with zero stock
+	measure 'Out of Stock Records' = CALCULATE(COUNTROWS(Inventory), KEEPFILTERS(Inventory[Stock] = 0))
+		formatString: #,0
+		lineageTag: f8fa296f-7c26-4cb6-baa4-07f66d7f9ce3
+
+	/// Records with 1 to 10 units
+	measure 'Low Stock Records' = CALCULATE(COUNTROWS(Inventory), KEEPFILTERS(Inventory[Stock] >= 1 && Inventory[Stock] <= 10))
+		formatString: #,0
+		lineageTag: c4fe8ed1-0c42-435d-b9f6-c91cc8ade829
+
+	/// Stock for the ten largest categories
+	measure 'Top 10 Category Stock' = IF(RANKX(ALLSELECTED(Inventory[Category]), [Stock Units]) <= 10, [Stock Units])
+		formatString: #,0
+		lineageTag: b4252f5d-d484-468c-86bd-f12af9cfd479
+
+	/// Stock for the ten largest designs
+	measure 'Top 10 Design Stock' = IF(RANKX(ALLSELECTED(Inventory[Design]), [Stock Units]) <= 10, [Stock Units])
+		formatString: #,0
+		lineageTag: 31bbd19c-659f-4585-a8ad-b57ef854fbd3
+
+	column SKU
+		dataType: string
+		lineageTag: 646fa3a1-89fb-4b93-b83a-dd3c59c79934
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Design
+		dataType: string
+		lineageTag: 9b0e4674-465d-4216-a105-d4b90c158e1f
+		summarizeBy: none
+		sourceColumn: Design
+
+	column Stock
+		dataType: int64
+		lineageTag: 7a494b9b-a890-45bb-8a2e-854cd8c0bd17
+		summarizeBy: none
+		sourceColumn: Stock
+
+	column Category
+		dataType: string
+		lineageTag: 150d85bb-0596-419f-9ab8-aac64c9013ac
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Size
+		dataType: string
+		lineageTag: 97f52d79-725f-4451-b126-252ce0817ae6
+		summarizeBy: none
+		sourceColumn: Size
+
+	column Colour
+		dataType: string
+		lineageTag: 093dfeb6-2b76-46b3-afe2-8085fc7d92e6
+		summarizeBy: none
+		sourceColumn: Colour
+
+	column 'Stock Level'
+		dataType: string
+		lineageTag: 13eda55a-41ba-4975-9806-5302809c77fc
+		summarizeBy: none
+		sourceColumn: Stock Level
+		sortByColumn: 'Stock Level Sort'
+
+	column 'Stock Level Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 62d0ec5b-16e7-400a-9ec1-b74b2f3daece
+		summarizeBy: none
+		sourceColumn: Stock Level Sort
+
+	partition Inventory = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sale_report_cleaned.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"stock", type number}}, "en-US"),
+				    Whole = Table.TransformColumns(Typed, {{"stock", each Number.Round(_), Int64.Type}, {"category", each Text.Proper(_), type text}}),
+				    Level = Table.AddColumn(Whole, "Stock Level", each if [stock] = 0 then "Out of stock" else if [stock] <= 10 then "Very low (1-10)" else if [stock] <= 50 then "Low (11-50)" else if [stock] <= 100 then "Moderate (51-100)" else "High (100+)", type text),
+				    LevelSort = Table.AddColumn(Level, "Stock Level Sort", each if [stock] = 0 then 1 else if [stock] <= 10 then 2 else if [stock] <= 50 then 3 else if [stock] <= 100 then 4 else 5, Int64.Type),
+				    Renamed = Table.RenameColumns(LevelSort, {{"sku_code", "SKU"}, {"design_no", "Design"}, {"stock", "Stock"}, {"category", "Category"}, {"size", "Size"}, {"color", "Colour"}})
+				in
+				    Renamed
+

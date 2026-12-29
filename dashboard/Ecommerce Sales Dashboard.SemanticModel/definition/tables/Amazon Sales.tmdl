@@ -1,0 +1,180 @@
+table 'Amazon Sales'
+	lineageTag: ef06c5d1-17a4-43f6-be2b-a3f4501f0bd2
+
+	/// Completed sales only: Shipped or Shipped - Delivered to Buyer. Matches the EDA notebook and SQL.
+	measure Revenue = CALCULATE(SUM('Amazon Sales'[Amount]), KEEPFILTERS('Amazon Sales'[Completed Sale] = TRUE()))
+		formatString: "₹"#,0
+		lineageTag: fcc8df86-0732-4627-8f20-38dd9cf4a6d7
+
+	/// Revenue in crore rupees
+	measure 'Revenue (Cr)' = DIVIDE([Revenue], 10000000)
+		formatString: """₹""0.00"" Cr"""
+		lineageTag: 2e48b4a6-3903-4671-b209-148f22eb0bbf
+
+	/// Unique orders shipped or delivered
+	measure 'Completed Orders' = CALCULATE(DISTINCTCOUNT('Amazon Sales'[Order ID]), KEEPFILTERS('Amazon Sales'[Completed Sale] = TRUE()))
+		formatString: #,0
+		lineageTag: daba664a-a156-45e1-8144-1b84feadd3e1
+
+	/// Units in completed sales
+	measure 'Units Sold' = CALCULATE(SUM('Amazon Sales'[Qty]), KEEPFILTERS('Amazon Sales'[Completed Sale] = TRUE()))
+		formatString: #,0
+		lineageTag: 52d631b5-1a86-4a5c-82bb-9ab040199c32
+
+	/// Revenue per completed order
+	measure 'Average Order Value' = DIVIDE([Revenue], [Completed Orders])
+		formatString: "₹"#,0
+		lineageTag: bc79909f-56d5-4d08-b3e6-79f25df1b7ed
+
+	/// All unique orders, any status
+	measure 'Total Orders' = DISTINCTCOUNT('Amazon Sales'[Order ID])
+		formatString: #,0
+		lineageTag: eb82764a-f23f-41b5-99a6-152248ca05b6
+
+	/// Cancelled orders as a share of all orders
+	measure 'Cancellation Rate' = DIVIDE(CALCULATE(DISTINCTCOUNT('Amazon Sales'[Order ID]), KEEPFILTERS('Amazon Sales'[Status] = "Cancelled")), [Total Orders])
+		formatString: 0.0%
+		lineageTag: 46c9abf4-ee9c-4715-9ff0-a013113a1f51
+
+	/// Returned orders as a share of all orders
+	measure 'Return Rate' = DIVIDE(CALCULATE(DISTINCTCOUNT('Amazon Sales'[Order ID]), KEEPFILTERS('Amazon Sales'[Status] = "Shipped - Returned to Seller")), [Total Orders])
+		formatString: 0.0%
+		lineageTag: 8d273ce1-7199-455f-ac89-63f75d92dde3
+
+	/// Revenue for the ten highest SKUs
+	measure 'Top 10 SKU Revenue' = IF(RANKX(ALLSELECTED('Amazon Sales'[SKU]), [Revenue]) <= 10, [Revenue])
+		formatString: "₹"#,0
+		lineageTag: f6ff348e-e283-438e-aa0f-32ee60d9a47c
+
+	/// Revenue for the ten highest states
+	measure 'Top 10 State Revenue (Cr)' = IF(RANKX(ALLSELECTED('Amazon Sales'[State]), [Revenue (Cr)]) <= 10, [Revenue (Cr)])
+		formatString: """₹""0.00"" Cr"""
+		lineageTag: 07d2394e-5639-4279-9c94-56a27e675b5a
+
+	/// Revenue for the ten highest cities
+	measure 'Top 10 City Revenue (Cr)' = IF(RANKX(ALLSELECTED('Amazon Sales'[City]), [Revenue (Cr)]) <= 10, [Revenue (Cr)])
+		formatString: """₹""0.00"" Cr"""
+		lineageTag: 6eab6e0f-85e9-4965-ac6c-c43718ba8521
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: c2c8ba63-9764-4c7a-a844-0745dda98f54
+		summarizeBy: none
+		sourceColumn: Order ID
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: e8bd3449-9630-4d63-847c-0ff45d7b0e9c
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: fbac38f4-562a-4dfb-91b4-f985961b1223
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Sort'
+
+	column 'Month Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 9d0554a6-006d-40f5-be3c-2422e592fb7e
+		summarizeBy: none
+		sourceColumn: Month Sort
+
+	column Status
+		dataType: string
+		lineageTag: 241b93aa-0251-481a-aad6-8e578aa85fa6
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Completed Sale'
+		dataType: boolean
+		lineageTag: e98de490-a449-43c7-91d8-0bfaef5524e6
+		summarizeBy: none
+		sourceColumn: Completed Sale
+
+	column Fulfilment
+		dataType: string
+		lineageTag: 993d5c8d-d1d4-4d35-923d-c8a7a37f964d
+		summarizeBy: none
+		sourceColumn: Fulfilment
+
+	column Category
+		dataType: string
+		lineageTag: c1310bae-9714-4750-94fe-dd88a8d2cebe
+		summarizeBy: none
+		sourceColumn: Category
+
+	column SKU
+		dataType: string
+		lineageTag: b182f9c6-1074-4c23-88e6-b36712cc45d1
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Size
+		dataType: string
+		lineageTag: f28eacdb-cca9-4586-8f48-d082294783df
+		summarizeBy: none
+		sourceColumn: Size
+
+	column Qty
+		dataType: int64
+		lineageTag: 7adb1c88-c53d-48c7-a906-b892d8d1d120
+		summarizeBy: none
+		sourceColumn: Qty
+
+	column Amount
+		dataType: double
+		lineageTag: 364bc718-45f1-4106-baed-9be64ebf6cd5
+		summarizeBy: none
+		sourceColumn: Amount
+
+	column City
+		dataType: string
+		lineageTag: f244dec9-5204-4187-bc5a-6f09194bb14c
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: 66188691-9ef3-4432-989e-b71c1162a330
+		summarizeBy: none
+		sourceColumn: State
+
+	column Promotion
+		dataType: string
+		lineageTag: d333803e-6f74-45c3-9c02-46951242a6cb
+		summarizeBy: none
+		sourceColumn: Promotion
+
+	column 'Customer Type'
+		dataType: string
+		lineageTag: 3207e094-33d1-4a71-b4e9-942bac6c6a12
+		summarizeBy: none
+		sourceColumn: Customer Type
+
+	partition 'Amazon Sales' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "amazon_sales_cleaned.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Kept = Table.SelectColumns(Headers, {"order_id", "date", "status", "fulfilment", "category", "sku", "size", "qty", "amount", "ship_city", "ship_state", "promotion_ids", "b2b"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"date", type date}, {"qty", Int64.Type}, {"amount", type number}}, "en-US"),
+				    // Merge spelling variants of the same state
+				    StateFix = [#"NEW DELHI" = "DELHI", #"ORISSA" = "ODISHA", #"PONDICHERRY" = "PUDUCHERRY", #"RAJSTHAN" = "RAJASTHAN", #"RAJSHTHAN" = "RAJASTHAN", #"RJ" = "RAJASTHAN", #"PB" = "PUNJAB", #"PUNJAB/MOHALI/ZIRAKPUR" = "PUNJAB", #"NL" = "NAGALAND", #"AR" = "ARUNACHAL PRADESH"],
+				    States = Table.TransformColumns(Typed, {{"ship_state", each let s = Text.Upper(Text.Trim(_)) in Text.Proper(Record.FieldOrDefault(StateFix, s, s)), type text}, {"ship_city", each Text.Proper(Text.Trim(_)), type text}, {"category", each Text.Proper(_), type text}}),
+				    Month = Table.AddColumn(States, "Month", each Date.ToText([date], "MMM yyyy", "en-US"), type text),
+				    MonthSort = Table.AddColumn(Month, "Month Sort", each Date.Year([date]) * 100 + Date.Month([date]), Int64.Type),
+				    Completed = Table.AddColumn(MonthSort, "Completed Sale", each List.Contains({"Shipped", "Shipped - Delivered to Buyer"}, [status]), type logical),
+				    Promotion = Table.AddColumn(Completed, "Promotion", each if [promotion_ids] = "No Promotion" then "No promotion" else "Promotion", type text),
+				    CustomerType = Table.AddColumn(Promotion, "Customer Type", each if [b2b] = "True" then "B2B" else "B2C", type text),
+				    Removed = Table.RemoveColumns(CustomerType, {"promotion_ids", "b2b"}),
+				    Renamed = Table.RenameColumns(Removed, {{"order_id", "Order ID"}, {"date", "Date"}, {"status", "Status"}, {"fulfilment", "Fulfilment"}, {"category", "Category"}, {"sku", "SKU"}, {"size", "Size"}, {"qty", "Qty"}, {"amount", "Amount"}, {"ship_city", "City"}, {"ship_state", "State"}})
+				in
+				    Renamed
+

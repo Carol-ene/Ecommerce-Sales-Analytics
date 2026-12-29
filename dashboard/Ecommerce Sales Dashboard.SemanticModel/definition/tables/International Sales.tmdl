@@ -1,0 +1,129 @@
+table 'International Sales'
+	lineageTag: 54e2af8d-2dd9-4911-a177-33221f912825
+
+	/// Gross amount of international sales
+	measure 'International Revenue' = SUM('International Sales'[Gross Amount])
+		formatString: "₹"#,0
+		lineageTag: 7c65af62-8aa8-4c6f-a5ae-47d2c2066b2e
+
+	/// International revenue in crore rupees
+	measure 'International Revenue (Cr)' = DIVIDE([International Revenue], 10000000)
+		formatString: """₹""0.00"" Cr"""
+		lineageTag: 80d0023b-4bc7-4f95-9c47-c768e8a31329
+
+	/// International revenue in lakh rupees
+	measure 'International Revenue (Lakh)' = DIVIDE([International Revenue], 100000)
+		formatString: """₹""0.0"" L"""
+		lineageTag: 28ecaa36-2f78-4595-9b34-76819acbe1ba
+
+	/// Pieces sold internationally
+	measure 'International Units' = SUM('International Sales'[Pieces])
+		formatString: #,0
+		lineageTag: 204df151-3585-4ef1-8845-25d896b4e1e1
+
+	/// Unique international customers
+	measure 'International Customers' = DISTINCTCOUNT('International Sales'[Customer])
+		formatString: #,0
+		lineageTag: 5e39c0dc-157a-4f44-ab3c-badcb7810663
+
+	/// Average rate per sales line
+	measure 'Average Selling Rate' = AVERAGE('International Sales'[Rate])
+		formatString: "₹"#,0
+		lineageTag: 90f681ec-092a-4490-bc5a-58f1194cb80e
+
+	/// Share of revenue from the ten largest customers
+	measure 'Top 10 Customer Share' = DIVIDE(SUMX(TOPN(10, ALLSELECTED('International Sales'[Customer]), [International Revenue]), [International Revenue]), CALCULATE([International Revenue], ALLSELECTED('International Sales'[Customer])))
+		formatString: 0.0%
+		lineageTag: dc130447-ea89-4689-90b3-186de640f113
+
+	/// Revenue for the ten largest customers
+	measure 'Top 10 Customer Revenue (Lakh)' = IF(RANKX(ALLSELECTED('International Sales'[Customer]), [International Revenue (Lakh)]) <= 10, [International Revenue (Lakh)])
+		formatString: """₹""0.0"" L"""
+		lineageTag: 4d892d98-596e-409d-9c32-2c35131be4b8
+
+	/// Revenue for the ten highest styles
+	measure 'Top 10 Style Revenue (Lakh)' = IF(RANKX(ALLSELECTED('International Sales'[Style]), [International Revenue (Lakh)]) <= 10, [International Revenue (Lakh)])
+		formatString: """₹""0.0"" L"""
+		lineageTag: 288adea3-265d-4695-9ec4-d27a11210304
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 98a47f8b-e1a9-4200-9ea0-e269b2cd2399
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: 7936e72c-d18a-4934-8c3b-73eac886d3d8
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Sort'
+
+	column 'Month Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 3455a5bf-45b2-4a0a-8d38-6e3e89449eeb
+		summarizeBy: none
+		sourceColumn: Month Sort
+
+	column Customer
+		dataType: string
+		lineageTag: e4c9a7ce-b05f-4a36-8286-be889e2e1f43
+		summarizeBy: none
+		sourceColumn: Customer
+
+	column Style
+		dataType: string
+		lineageTag: b837cef7-9483-48e7-b3ec-983238cce632
+		summarizeBy: none
+		sourceColumn: Style
+
+	column SKU
+		dataType: string
+		lineageTag: 8bbc2e4a-48f9-4b7b-8ccd-a3fcca28d234
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Size
+		dataType: string
+		lineageTag: 30fafb32-81d7-4168-a927-0a32c8b62c6f
+		summarizeBy: none
+		sourceColumn: Size
+
+	column Pieces
+		dataType: int64
+		lineageTag: bf52f8d0-b528-4244-b794-6370b91a16d4
+		summarizeBy: none
+		sourceColumn: Pieces
+
+	column Rate
+		dataType: double
+		lineageTag: 9bb17568-2f3f-418c-a409-2466d5b39a4e
+		summarizeBy: none
+		sourceColumn: Rate
+
+	column 'Gross Amount'
+		dataType: double
+		lineageTag: 48510cbe-3d49-46f9-868e-811df9d02809
+		summarizeBy: none
+		sourceColumn: Gross Amount
+
+	partition 'International Sales' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "international_sales_clean.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"pcs", type number}, {"rate", type number}, {"gross_amt", type number}}, "en-US"),
+				    // Dates are stored as MM-dd-yy
+				    Dates = Table.TransformColumns(Typed, {{"date", each Date.FromText(_, [Format="MM-dd-yy", Culture="en-US"]), type date}, {"pcs", each Number.Round(_), Int64.Type}, {"customer", each Text.Proper(_), type text}}),
+				    Month = Table.AddColumn(Dates, "Month", each Date.ToText([date], "MMM yyyy", "en-US"), type text),
+				    MonthSort = Table.AddColumn(Month, "Month Sort", each Date.Year([date]) * 100 + Date.Month([date]), Int64.Type),
+				    Removed = Table.RemoveColumns(MonthSort, {"months"}),
+				    Renamed = Table.RenameColumns(Removed, {{"date", "Date"}, {"customer", "Customer"}, {"style", "Style"}, {"sku", "SKU"}, {"size", "Size"}, {"pcs", "Pieces"}, {"rate", "Rate"}, {"gross_amt", "Gross Amount"}})
+				in
+				    Renamed
+

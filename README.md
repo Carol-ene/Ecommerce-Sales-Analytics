@@ -17,7 +17,7 @@ I used Python for data cleaning and EDA, MySQL for business analysis, and Power 
 
 ## Tools Used
 
-* Python (Pandas)
+* Python (Pandas, NumPy, Matplotlib)
 * MySQL
 * Power BI
 * GitHub
@@ -26,8 +26,14 @@ I used Python for data cleaning and EDA, MySQL for business analysis, and Power 
 
 ```text
 Ecommerce-Sales-Analytics/
+├── dashboard/
+│   └── Ecommerce Sales Dashboard.pbip
 ├── data/
+│   ├── raw/
+│   └── cleaned/
 ├── notebooks/
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_data_cleaning.ipynb
 │   └── 03_Exploratory_Data_Analysis.ipynb
 ├── ecommerce_sales_analysis.sql
 ├── README.md
@@ -41,7 +47,25 @@ Ecommerce-Sales-Analytics/
 * Analyzed sales, products, categories, regions, inventory, and pricing
 * Created SQL queries to answer key business questions
 * Identified important trends and areas for improvement
-* Power BI dashboard is being developed for the final analysis
+* Built a four-page Power BI dashboard: Amazon overview, products and regions, international sales, and inventory
+
+## Key Findings
+
+Amazon figures cover 31 March to 29 June 2022. Revenue counts orders with the status "Shipped" or "Shipped - Delivered to Buyer", because Amazon-fulfilled orders are never marked as delivered.
+
+* **Amazon revenue:** ₹6.90 crore from 99,392 completed orders, with an average order value of ₹694
+* **Cancellations and returns:** 14.28% of all orders were cancelled and 1.54% were returned
+* **Top category:** Set, with ₹3.44 crore in revenue
+* **Top state:** Maharashtra, with ₹1.19 crore in revenue
+* **International revenue:** ₹1.09 crore from 149 customers, with the top 10 customers bringing in 44% of it
+* **Inventory:** 2,42,370 units in stock, with 548 records out of stock and 4,555 at 10 units or fewer
+
+## How to Run
+
+1. Install the Python packages: `pip install -r requirements.txt`
+2. Run the notebooks in order, from 01 to 03.
+3. Import the files in `data/cleaned/` into MySQL using the table names listed at the top of `ecommerce_sales_analysis.sql`, then run the queries.
+4. Open `dashboard/Ecommerce Sales Dashboard.pbip` in Power BI Desktop. Set the `DataFolder` parameter to the full path of your `data\cleaned\` folder, ending with a backslash, then select **Refresh**.
 
 ## Key Focus Areas
 
@@ -55,4 +79,4 @@ Ecommerce-Sales-Analytics/
 
 ## Project Status
 
-Data cleaning, EDA, and SQL analysis are completed. The Power BI dashboard and final business recommendations are in progress.
+Data cleaning, EDA, SQL analysis, and the Power BI dashboard are completed. The final business recommendations are in progress.
