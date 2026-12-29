@@ -18,6 +18,10 @@
 -- 3. If your actual table names are different, replace them below.
 -- 4. This file contains analysis queries; it does not insert the
 --    128k+ Amazon rows into the SQL file.
+-- 5. Amazon revenue counts only completed sales: status 'Shipped' or
+--    'Shipped - Delivered to Buyer'. Amazon-fulfilled orders stay at
+--    'Shipped'; only merchant-fulfilled orders are marked delivered.
+--    This matches notebooks/03_Exploratory_Data_Analysis.ipynb.
 --
 -- ============================================================
 
@@ -57,9 +61,9 @@ SELECT
     COUNT(DISTINCT order_id) AS total_orders,
     SUM(qty) AS total_units,
     ROUND(SUM(amount), 2) AS total_sales,
-    ROUND(AVG(amount), 2) AS avg_order_value
+    ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS avg_order_value
 FROM amazon_sales
-WHERE status <> 'Cancelled';
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer');
 
 
 -- 2. Sales by order status
@@ -99,24 +103,24 @@ FROM amazon_sales;
 
 -- 5. Monthly sales trend
 SELECT
-    DATE_FORMAT(`date`, '%Y-%m') AS year_month,
+    DATE_FORMAT(`date`, '%Y-%m') AS sales_month,
     COUNT(DISTINCT order_id) AS orders,
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY DATE_FORMAT(`date`, '%Y-%m')
-ORDER BY year_month;
+ORDER BY sales_month;
 
 
 -- 6. Monthly sales with average order value
 SELECT
-    DATE_FORMAT(`date`, '%Y-%m') AS year_month,
+    DATE_FORMAT(`date`, '%Y-%m') AS sales_month,
     COUNT(DISTINCT order_id) AS orders,
     ROUND(SUM(amount), 2) AS sales,
     ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS avg_order_value
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY DATE_FORMAT(`date`, '%Y-%m')
 ORDER BY sales DESC;
 
@@ -128,7 +132,7 @@ SELECT
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY DAYOFWEEK(`date`), DAYNAME(`date`)
 ORDER BY DAYOFWEEK(`date`);
 
@@ -147,11 +151,11 @@ SELECT
         100.0 * SUM(amount) /
         NULLIF((SELECT SUM(amount)
                 FROM amazon_sales
-                WHERE status <> 'Cancelled'), 0),
+                WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')), 0),
         2
     ) AS sales_contribution_pct
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY category
 ORDER BY sales DESC;
 
@@ -163,7 +167,7 @@ SELECT
     SUM(qty) AS units_sold,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY style, category
 ORDER BY sales DESC
 LIMIT 10;
@@ -177,7 +181,7 @@ SELECT
     SUM(qty) AS units_sold,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY sku, style, category
 ORDER BY sales DESC
 LIMIT 10;
@@ -190,7 +194,7 @@ SELECT
     SUM(qty) AS units_sold,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY category, size
 ORDER BY sales DESC;
 
@@ -202,7 +206,7 @@ SELECT
     category,
     SUM(qty) AS units_sold
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY sku, style, category
 ORDER BY units_sold DESC
 LIMIT 10;
@@ -219,7 +223,7 @@ SELECT
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY ship_state
 ORDER BY sales DESC;
 
@@ -232,7 +236,7 @@ SELECT
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY ship_city, ship_state
 ORDER BY sales DESC
 LIMIT 10;
@@ -246,11 +250,11 @@ SELECT
         100.0 * SUM(amount) /
         NULLIF((SELECT SUM(amount)
                 FROM amazon_sales
-                WHERE status <> 'Cancelled'), 0),
+                WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')), 0),
         2
     ) AS sales_contribution_pct
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY ship_state
 ORDER BY sales DESC;
 
@@ -265,9 +269,9 @@ SELECT
     COUNT(DISTINCT order_id) AS orders,
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales,
-    ROUND(AVG(amount), 2) AS avg_order_value
+    ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS avg_order_value
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY fulfilment
 ORDER BY sales DESC;
 
@@ -279,7 +283,7 @@ SELECT
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY sales_channel
 ORDER BY sales DESC;
 
@@ -302,7 +306,7 @@ SELECT
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY ship_service_level
 ORDER BY sales DESC;
 
@@ -324,7 +328,7 @@ SELECT
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY promotion_status
 ORDER BY sales DESC;
 
@@ -338,9 +342,9 @@ SELECT
     COUNT(DISTINCT order_id) AS orders,
     SUM(qty) AS units,
     ROUND(SUM(amount), 2) AS sales,
-    ROUND(AVG(amount), 2) AS avg_order_value
+    ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS avg_order_value
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY customer_type
 ORDER BY sales DESC;
 
@@ -562,7 +566,7 @@ SELECT
     ship_state,
     ROUND(SUM(amount), 2) AS revenue
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY ship_state
 ORDER BY revenue DESC
 LIMIT 5;
@@ -573,7 +577,7 @@ SELECT
     category,
     ROUND(SUM(amount), 2) AS revenue
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY category
 ORDER BY revenue DESC
 LIMIT 5;
@@ -584,7 +588,7 @@ SELECT
     category,
     SUM(qty) AS units_sold
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY category
 ORDER BY units_sold DESC
 LIMIT 5;
@@ -598,7 +602,7 @@ SELECT
     ROUND(SUM(amount), 2) AS revenue,
     ROUND(SUM(amount) / NULLIF(SUM(qty), 0), 2) AS revenue_per_unit
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY category
 HAVING SUM(qty) > 0
 ORDER BY revenue_per_unit DESC;
@@ -611,7 +615,7 @@ SELECT
     ROUND(SUM(amount), 2) AS revenue,
     ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS avg_order_value
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY ship_state
 HAVING COUNT(DISTINCT order_id) >= 50
 ORDER BY avg_order_value DESC;
@@ -626,7 +630,7 @@ SELECT
     ROUND(SUM(amount), 2) AS revenue,
     ROUND(SUM(amount) / NULLIF(SUM(qty), 0), 2) AS revenue_per_unit
 FROM amazon_sales
-WHERE status <> 'Cancelled'
+WHERE status IN ('Shipped', 'Shipped - Delivered to Buyer')
 GROUP BY sku, style, category
 HAVING SUM(qty) >= 20
 ORDER BY revenue DESC
