@@ -31,6 +31,7 @@ Ecommerce-Sales-Analytics/
 ├── data/
 │   ├── raw/
 │   └── cleaned/
+├── images/
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb
 │   ├── 02_data_cleaning.ipynb
@@ -49,6 +50,24 @@ Ecommerce-Sales-Analytics/
 * Created SQL queries to answer key business questions
 * Identified important trends and areas for improvement
 * Built a four-page Power BI dashboard: Amazon overview, products and regions, international sales, and inventory
+
+## Dashboard
+
+### Amazon overview
+
+![Amazon overview page: revenue, orders, daily revenue, and cancellation rate by category](images/dashboard-amazon-overview.png)
+
+### Products and regions
+
+![Products and regions page: revenue by category, SKU, state, and city](images/dashboard-products-and-regions.png)
+
+### International sales
+
+![International page: monthly revenue, top customers, top styles, and revenue by size](images/dashboard-international.png)
+
+### Inventory
+
+![Inventory page: stock levels, and stock by category, size, and design](images/dashboard-inventory.png)
 
 ## Key Findings
 
