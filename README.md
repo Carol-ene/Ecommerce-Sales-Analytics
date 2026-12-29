@@ -1,79 +1,58 @@
-# E-Commerce Sales Analytics
+# E-commerce Sales Analytics
 
-## Overview
+## Project Overview
 
-This project presents an end-to-end analysis of e-commerce sales data to identify business trends, evaluate sales performance, and generate actionable insights. The workflow includes data cleaning, exploratory data analysis (EDA), SQL-based business queries, and the development of an interactive Power BI dashboard for reporting and decision-making.
+This project analyzes e-commerce sales data to understand sales performance, product demand, customer behaviour, inventory, pricing, and operational trends.
+
+I used Python for data cleaning and EDA, MySQL for business analysis, and Power BI for visualization.
 
 ## Objectives
 
-- Clean and preprocess raw e-commerce datasets to ensure data quality.
-- Perform exploratory data analysis to identify trends and patterns.
-- Analyze revenue, order volume, product categories, and regional performance.
-- Extract business insights using SQL queries.
-- Develop an interactive Power BI dashboard to visualize key performance indicators.
+* Understand sales and order trends
+* Identify top-performing products and categories
+* Analyze sales across different regions
+* Study cancellations and fulfilment performance
+* Analyze inventory and pricing
+* Find useful business insights and recommendations
 
-## Technology Stack
+## Tools Used
 
-- Python (Pandas, NumPy, Matplotlib)
-- SQL
-- Power BI
-- Jupyter Notebook
-- Git & GitHub
+* Python (Pandas)
+* MySQL
+* Power BI
+* GitHub
 
 ## Project Structure
 
-```
-E-Commerce-Sales-Analytics/
-│
-├── dashboard/          # Power BI dashboard files
+```text
+Ecommerce-Sales-Analytics/
 ├── data/
-│   ├── raw/            # Original datasets
-│   └── cleaned/        # Cleaned datasets
-├── images/             # Dashboard screenshots
 ├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_data_cleaning.ipynb
 │   └── 03_Exploratory_Data_Analysis.ipynb
-├── sql/                # SQL queries for business analysis
-├── src/                # Supporting scripts
-├── requirements.txt
-└── README.md
+├── ecommerce_sales_analysis.sql
+├── README.md
+└── requirements.txt
 ```
 
-## Project Workflow
+## Work Done
 
-1. Imported and examined raw e-commerce datasets.
-2. Cleaned and transformed data using Python.
-3. Conducted exploratory data analysis to identify key trends and anomalies.
-4. Executed SQL queries to answer business questions.
-5. Built an interactive Power BI dashboard to communicate insights effectively.
+* Cleaned and prepared multiple e-commerce datasets
+* Performed exploratory data analysis using Python
+* Analyzed sales, products, categories, regions, inventory, and pricing
+* Created SQL queries to answer key business questions
+* Identified important trends and areas for improvement
+* Power BI dashboard is being developed for the final analysis
 
-## Key Business Insights
+## Key Focus Areas
 
-- Identified top-performing product categories based on revenue.
-- Evaluated sales performance across different regions and cities.
-- Analyzed order status and fulfillment trends.
-- Measured revenue distribution across categories and time periods.
-- Highlighted patterns that support data-driven business decisions.
+* Sales and revenue performance
+* Product and category performance
+* Geographical sales
+* Inventory and stock levels
+* Pricing across marketplaces
+* Order cancellations and fulfilment
+* International sales
 
-## Repository Contents
+## Project Status
 
-- Raw and cleaned datasets
-- Data cleaning notebooks
-- Exploratory data analysis notebooks
-- SQL scripts
-- Power BI dashboard
-- Project documentation
-
-## Future Enhancements
-
-- Develop predictive sales forecasting models.
-- Automate the data processing pipeline.
-- Integrate additional business KPIs into the dashboard.
-- Perform customer segmentation for deeper business insights.
-
-## Author
-
-**Srishti Carolene**
-
-Final Year B.Tech Student | Data Analytics & Business Intelligence
+Data cleaning, EDA, and SQL analysis are completed. The Power BI dashboard and final business recommendations are in progress.
