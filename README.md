@@ -36,6 +36,7 @@ Ecommerce-Sales-Analytics/
 │   ├── 02_data_cleaning.ipynb
 │   └── 03_Exploratory_Data_Analysis.ipynb
 ├── ecommerce_sales_analysis.sql
+├── BUSINESS_RECOMMENDATIONS.md
 ├── README.md
 └── requirements.txt
 ```
@@ -54,11 +55,22 @@ Ecommerce-Sales-Analytics/
 Amazon figures cover 31 March to 29 June 2022. Revenue counts orders with the status "Shipped" or "Shipped - Delivered to Buyer", because Amazon-fulfilled orders are never marked as delivered.
 
 * **Amazon revenue:** ₹6.90 crore from 99,392 completed orders, with an average order value of ₹694
-* **Cancellations and returns:** 14.28% of all orders were cancelled and 1.54% were returned
+* **Cancellations and returns:** 14.28% of all orders were cancelled and 1.54% were recorded as returned. Returns are recorded only for merchant-fulfilled orders, where the rate is 5.1%
 * **Top category:** Set, with ₹3.44 crore in revenue
 * **Top state:** Maharashtra, with ₹1.19 crore in revenue
 * **International revenue:** ₹1.09 crore from 149 customers, with the top 10 customers bringing in 44% of it
 * **Inventory:** 2,42,370 units in stock, with 548 records out of stock and 4,555 at 10 units or fewer
+
+## Recommendations
+
+1. Restock the best sellers, starting with JNE3797
+2. Clear slow-moving stock
+3. Reduce cancellations on merchant-fulfilled orders
+4. Find out why Amazon sales fell from April to June
+5. Win repeat orders from international customers
+6. Record returns for every order
+
+See [BUSINESS_RECOMMENDATIONS.md](BUSINESS_RECOMMENDATIONS.md) for the evidence and actions.
 
 ## How to Run
 
@@ -79,4 +91,4 @@ Amazon figures cover 31 March to 29 June 2022. Revenue counts orders with the st
 
 ## Project Status
 
-Data cleaning, EDA, SQL analysis, and the Power BI dashboard are completed. The final business recommendations are in progress.
+Data cleaning, EDA, SQL analysis, the Power BI dashboard, and the business recommendations are completed.
