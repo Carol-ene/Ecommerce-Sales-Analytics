@@ -3,7 +3,7 @@
   "name": "international",
   "displayName": "International",
   "displayOption": "FitToPage",
-  "height": 720,
+  "height": 828,
   "width": 1280,
   "objects": {
     "background": [
@@ -14,7 +14,31 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#F4F5F7'"
+                    "Value": "'#EEF2F7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EEF2F7'"
                   }
                 }
               }
